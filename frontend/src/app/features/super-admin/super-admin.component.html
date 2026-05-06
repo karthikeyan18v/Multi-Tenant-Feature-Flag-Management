@@ -1,0 +1,77 @@
+<app-layout title="Super Admin Console">
+  <div class="grid">
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Create organization</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="form" (ngSubmit)="create()" class="form">
+          <mat-form-field appearance="outline">
+            <mat-label>Name</mat-label>
+            <input matInput formControlName="name" (blur)="onNameBlur()" />
+            @if (form.controls.name.hasError('required') && form.controls.name.touched) {
+              <mat-error>Name is required</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Slug</mat-label>
+            <input matInput formControlName="slug" placeholder="lowercase-with-hyphens" />
+            <mat-hint>Used in signup URLs and tokens. Lowercase letters, digits, hyphens.</mat-hint>
+            @if (form.controls.slug.hasError('pattern')) {
+              <mat-error>Lowercase letters, digits, hyphens only</mat-error>
+            }
+            @if (form.controls.slug.hasError('required') && form.controls.slug.touched) {
+              <mat-error>Slug is required</mat-error>
+            }
+          </mat-form-field>
+
+          <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+            [disabled]="creating()"
+          >
+            <mat-icon>add</mat-icon>
+            Create
+          </button>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-header>
+        <mat-card-title>Organizations</mat-card-title>
+        <span class="spacer"></span>
+        <button mat-icon-button (click)="refresh()" aria-label="Refresh">
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </mat-card-header>
+      @if (loading()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      <mat-card-content>
+        @if (organizations().length === 0 && !loading()) {
+          <p class="empty">No organizations yet.</p>
+        } @else {
+          <table mat-table [dataSource]="organizations()" class="orgs-table">
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef>Name</th>
+              <td mat-cell *matCellDef="let o">{{ o.name }}</td>
+            </ng-container>
+            <ng-container matColumnDef="slug">
+              <th mat-header-cell *matHeaderCellDef>Slug</th>
+              <td mat-cell *matCellDef="let o"><code>{{ o.slug }}</code></td>
+            </ng-container>
+            <ng-container matColumnDef="createdAt">
+              <th mat-header-cell *matHeaderCellDef>Created</th>
+              <td mat-cell *matCellDef="let o">{{ o.createdAt | date:'medium' }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+          </table>
+        }
+      </mat-card-content>
+    </mat-card>
+  </div>
+</app-layout>
